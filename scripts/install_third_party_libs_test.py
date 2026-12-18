@@ -304,6 +304,41 @@ class InstallThirdPartyLibsTests(test_utils.GenericTestBase):
             install_third_party_libs.clean_pyc_files()
         self.assertEqual(check_file_removals, expected_check_file_removals)
 
+    def test_clean_pyc_files_skips_already_removed_files(self) -> None:
+        removed_files: List[str] = []
+
+        def mock_walk(
+            unused_path: str,
+        ) -> List[Tuple[str, List[str], List[str]]]:
+            return [('root', [], ['missing.pyc', 'valid.pyc', 'source.py'])]
+
+        def mock_remove(path: str) -> None:
+            if path == os.path.join('root', 'missing.pyc'):
+                raise FileNotFoundError(path)
+            removed_files.append(path)
+
+        with self.swap(os, 'walk', mock_walk), self.swap(
+            os, 'remove', mock_remove
+        ):
+            install_third_party_libs.clean_pyc_files()
+
+        self.assertEqual(removed_files, [os.path.join('root', 'valid.pyc')])
+
+    def test_clean_pyc_files_propagates_permission_errors(self) -> None:
+        def mock_walk(
+            unused_path: str,
+        ) -> List[Tuple[str, List[str], List[str]]]:
+            return [('root', [], ['protected.pyc'])]
+
+        def mock_remove(unused_path: str) -> None:
+            raise PermissionError('Permission denied')
+
+        with self.swap(os, 'walk', mock_walk), self.swap(
+            os, 'remove', mock_remove
+        ):
+            with self.assertRaises(PermissionError):
+                install_third_party_libs.clean_pyc_files()
+
 
 class InstallRedisTests(test_utils.GenericTestBase):
     """Test the methods for installing Redis."""
