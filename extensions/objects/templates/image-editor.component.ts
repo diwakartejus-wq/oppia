@@ -61,6 +61,7 @@ import {ImagePreloaderService} from 'pages/exploration-player-page/services/imag
 import {AlertsService} from 'services/alerts.service';
 import {AssetsBackendApiService} from 'services/assets-backend-api.service';
 import {PageContextService} from 'services/page-context.service';
+import {ServicesConstants} from 'services/services.constants';
 import {CsrfTokenService} from 'services/csrf-token.service';
 import {ImageLocalStorageService} from 'services/image-local-storage.service';
 import {ImageUploadHelperService} from 'services/image-upload-helper.service';
@@ -255,7 +256,18 @@ export class ImageEditorComponent implements OnInit, OnChanges {
     return this.svgSanitizerService.getIssueURL(invalidTagsAndAttributes);
   }
 
+  getAllowedImageFormats(): string[] {
+    if (
+      this.pageContextService.getPageContext() ===
+      ServicesConstants.PAGE_CONTEXT.CONTRIBUTOR_DASHBOARD
+    ) {
+      return ['svg'];
+    }
+    return [...AppConstants.ALLOWED_IMAGE_FORMATS];
+  }
+
   ngOnInit(): void {
+    this.allowedImageFormats = this.getAllowedImageFormats();
     this.validityChange.emit({empty: false});
     this.CROP_CURSORS[this.MOUSE_TOP_LEFT] = 'nwse-resize';
     this.CROP_CURSORS[this.MOUSE_TOP] = 'ns-resize';

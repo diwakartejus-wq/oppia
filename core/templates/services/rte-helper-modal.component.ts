@@ -176,6 +176,18 @@ export class RteHelperModalComponent {
     private data?: RteHelperModalData
   ) {}
 
+  getCustomizationArgDescription(name: string, description: string): string {
+    if (
+      this.componentId === this.COMPONENT_ID_IMAGE &&
+      name === 'filepath' &&
+      this.pageContextService.getPageContext() ===
+        ServicesConstants.PAGE_CONTEXT.CONTRIBUTOR_DASHBOARD
+    ) {
+      return 'The image (Allowed extensions: only svg)';
+    }
+    return description;
+  }
+
   ngOnInit(): void {
     if (this.data) {
       this.componentId = this.data.componentId;

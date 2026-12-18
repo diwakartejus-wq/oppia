@@ -34,6 +34,7 @@ import {
 import {ExternalRteSaveService} from './external-rte-save.service';
 import {AlertsService} from './alerts.service';
 import {PageContextService} from './page-context.service';
+import {ServicesConstants} from 'services/services.constants';
 import {ImageLocalStorageService} from './image-local-storage.service';
 import {AssetsBackendApiService} from './assets-backend-api.service';
 import {ImageUploadHelperService} from './image-upload-helper.service';
@@ -121,6 +122,56 @@ describe('RteHelperModalComponent', () => {
       AppConstants.ENTITY_TYPE.EXPLORATION,
       'explorationId'
     );
+  });
+
+  describe('image format instructions', () => {
+    const description =
+      'The image (Allowed extensions: gif, jpeg, jpg, png, svg)';
+
+    beforeEach(() => {
+      component.componentId = 'image';
+    });
+
+    it('should show SVG-only instructions for contributor image filepaths', () => {
+      spyOn(pageContextService, 'getPageContext').and.returnValue(
+        ServicesConstants.PAGE_CONTEXT.CONTRIBUTOR_DASHBOARD
+      );
+
+      expect(
+        component.getCustomizationArgDescription('filepath', description)
+      ).toBe('The image (Allowed extensions: only svg)');
+    });
+
+    it('should retain the original instructions in the exploration editor', () => {
+      spyOn(pageContextService, 'getPageContext').and.returnValue(
+        ServicesConstants.PAGE_CONTEXT.EXPLORATION_EDITOR
+      );
+
+      expect(
+        component.getCustomizationArgDescription('filepath', description)
+      ).toBe(description);
+    });
+
+    it('should not change the image caption instructions', () => {
+      spyOn(pageContextService, 'getPageContext').and.returnValue(
+        ServicesConstants.PAGE_CONTEXT.CONTRIBUTOR_DASHBOARD
+      );
+
+      expect(
+        component.getCustomizationArgDescription('caption', 'Caption')
+      ).toBe('Caption');
+    });
+
+    it('should not change the instructions for other components', () => {
+      component.componentId = 'link';
+      spyOn(pageContextService, 'getPageContext').and.returnValue(
+        ServicesConstants.PAGE_CONTEXT.CONTRIBUTOR_DASHBOARD
+      );
+
+      expect(
+        component.getCustomizationArgDescription('filepath', description)
+      ).toBe(description);
+    });
   });
 
   describe('when customization args has a valid youtube video', function () {

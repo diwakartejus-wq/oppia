@@ -34,6 +34,7 @@ import {
 import {ImageEditorComponent} from './image-editor.component';
 import {ImageUploadHelperService} from 'services/image-upload-helper.service';
 import {PageContextService} from 'services/page-context.service';
+import {ServicesConstants} from 'services/services.constants';
 import {ImagePreloaderService} from 'pages/exploration-player-page/services/image-preloader.service';
 import {AppConstants} from 'app.constants';
 import {ImageLocalStorageService} from 'services/image-local-storage.service';
@@ -489,6 +490,28 @@ describe('ImageEditor', () => {
       },
       crop: false,
     };
+  });
+
+  it('should allow only SVG uploads on the contributor dashboard', () => {
+    spyOn(pageContextService, 'getPageContext').and.returnValue(
+      ServicesConstants.PAGE_CONTEXT.CONTRIBUTOR_DASHBOARD
+    );
+
+    component.ngOnInit();
+
+    expect(component.allowedImageFormats).toEqual(['svg']);
+  });
+
+  it('should preserve image formats outside the contributor dashboard', () => {
+    spyOn(pageContextService, 'getPageContext').and.returnValue(
+      ServicesConstants.PAGE_CONTEXT.EXPLORATION_EDITOR
+    );
+
+    component.ngOnInit();
+
+    expect(component.allowedImageFormats).toEqual([
+      ...AppConstants.ALLOWED_IMAGE_FORMATS,
+    ]);
   });
 
   it('should set component properties on initialization', () => {
